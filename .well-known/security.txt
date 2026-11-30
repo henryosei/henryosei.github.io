@@ -1,0 +1,5 @@
+Contact: mailto:henryoseimensah@gmail.com
+Expires: 2027-11-30T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://www.henryosei.com/.well-known/security.txt
+Policy: https://www.henryosei.com/how-this-site-is-built.html

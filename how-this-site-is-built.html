@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How this site is built and secured · Henry Osei</title>
+<meta name="description" content="The threat model and hosting setup behind henryosei.com.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/PublicSans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://www.henryosei.com/how-this-site-is-built.html">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a href="/" class="home"><strong>Henry Osei</strong></a>
+    <nav aria-label="Sections"><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#writing">Writing</a><a href="/#contact">Contact</a></nav>
+  </header>
+
+  <main class="doc">
+    <h1>How this site is built and secured</h1>
+    <p>A personal site is a small system, but it still has things worth protecting: what it says, who it says it, and the privacy of the people reading it. This page is the threat model I would write for any service, applied to this one.</p>
+
+    <h2>The system</h2>
+    <div class="scroll">
+    <svg class="dia sysdia" viewBox="0 0 760 200" role="img" aria-labelledby="sys-t">
+      <title id="sys-t">Source in a public GitHub repository is built by GitHub Pages and served to visitors through Cloudflare. The repository is the trust boundary for changes.</title>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14213D"/></marker>
+      </defs>
+      <rect class="tb" x="12" y="20" width="300" height="160" rx="6"/>
+      <text class="tbl" x="26" y="42">Change boundary · two-factor login</text>
+      <rect class="box" x="30" y="70" width="120" height="56" rx="3"/><text x="44" y="94">Author</text><text class="s" x="44" y="112">2FA account</text>
+      <path class="flow" d="M150 98 H178"/>
+      <rect class="box" x="180" y="70" width="116" height="56" rx="3"/><text x="194" y="94">Git repository</text><text class="s" x="194" y="112">public history</text>
+      <path class="flow" d="M296 98 H348"/>
+      <rect class="box" x="350" y="70" width="120" height="56" rx="3"/><text x="364" y="94">GitHub Pages</text><text class="s" x="364" y="112">static files</text>
+      <path class="flow" d="M470 98 H518"/>
+      <rect class="box" x="520" y="70" width="110" height="56" rx="3"/><text x="534" y="94">Cloudflare</text><text class="s" x="534" y="112">TLS at the edge</text>
+      <path class="flow" d="M630 98 H668"/>
+      <rect class="box" x="670" y="70" width="78" height="56" rx="3"/><text x="684" y="102">Visitor</text>
+    </svg>
+    </div>
+    <p>There is no server code, no database, no login and no form. Everything a visitor receives is a static file. Most attacks on websites need one of those things, so leaving them out removes most of the risk before any control is added.</p>
+
+    <h2>What could go wrong, and what stops it</h2>
+    <table class="tm">
+      <thead><tr><th>Threat</th><th>Control</th></tr></thead>
+      <tbody>
+        <tr><td>Someone changes the content to put words in my name</td><td>The only way to change the site is a commit to its repository, from a GitHub account with two-factor authentication. Every change is in the public history.</td></tr>
+        <tr><td>The domain is hijacked or points somewhere else</td><td>The DNS zone is signed with DNSSEC, and the domain is verified with GitHub Pages so no other account can claim it.</td></tr>
+        <tr><td>Injected script runs in visitors' browsers</td><td>A Content Security Policy on every page allows scripts, styles and fonts only from this domain. There is no inline script or style.</td></tr>
+        <tr><td>A dependency or CDN is compromised</td><td>No JavaScript framework, no external CDN, no build step. Fonts are served from this domain.</td></tr>
+        <tr><td>Visitors are tracked</td><td>No analytics, no cookies, no third-party requests. Nothing to consent to, because nothing is collected.</td></tr>
+        <tr><td>My email address is harvested for spam</td><td>The address is obfuscated at the Cloudflare edge; scrapers that do not run JavaScript never see it.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Content Security Policy</h2>
+    <p>GitHub Pages cannot set response headers, so the policy is declared in each page.</p>
+    <pre>default-src 'self'; script-src 'self'; style-src 'self';
+font-src 'self'; img-src 'self' data:; object-src 'none';
+base-uri 'none'; form-action 'none'; upgrade-insecure-requests</pre>
+
+    <h2>Reporting a problem</h2>
+    <p>If you find a security issue with this site, email me. Contact details are also published in <a href="/.well-known/security.txt">/.well-known/security.txt</a>, following RFC 9116.</p>
+
+    <h2>What I chose not to do</h2>
+    <ul class="plain">
+      <li><b>No static site framework.</b> The site is a few HTML files. A build pipeline would add dependencies to keep patched for no benefit.</li>
+      <li><b>No contact form.</b> A form needs a backend or a third-party service. Email does the same job with nothing extra to secure.</li>
+      <li><b>No analytics.</b> I would rather not know how many people read this than track them to find out.</li>
+    </ul>
+
+    <p class="backp"><a class="back" href="/">Back to the main page</a></p>
+  </main>
+
+  <footer><span>© 2026 Henry Osei · Lyon, France</span></footer>
+</div>
+</body>
+</html>
